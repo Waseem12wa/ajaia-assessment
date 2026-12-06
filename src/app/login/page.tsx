@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { avatarColor, initials } from "@/lib/ui";
 import { toast } from "@/lib/toast";
+import Logo from "@/components/Logo";
 
 const DEMOS = [
   { email: "alice@ajaia.dev", name: "Alice" },
@@ -36,7 +37,7 @@ export default function Login() {
   return (
     <div className="auth-wrap">
       <div className="card auth-card">
-        <Link href="/" className="brand"><span className="brand-mark">A</span>Ajaia Docs</Link>
+        <Link href="/" className="brand"><Logo size={30} />Ajaia Docs</Link>
         <h1>Sign in</h1>
         <p className="muted sub">Welcome back — your documents are waiting.</p>
         <form onSubmit={submit}>

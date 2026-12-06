@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
+import SiteHeader from "@/components/SiteHeader";
+import SiteFooter from "@/components/SiteFooter";
 
 const FEATURES = [
   {
@@ -30,15 +32,10 @@ export default async function Landing() {
 
   return (
     <div>
-      <nav className="landing-nav">
-        <span className="brand"><span className="brand-mark">A</span>Ajaia Docs</span>
-        <div className="row" style={{ display: "flex", gap: 8 }}>
-          <Link className="btn ghost" href="/login">Sign in</Link>
-          <Link className="btn primary" href="/signup">Get started</Link>
-        </div>
-      </nav>
+      <SiteHeader />
 
       <section className="hero">
+        <span className="hero-eyebrow">Collaborative editing, minus the bloat</span>
         <h1>Write, share, and ship<br /><span className="grad">documents together.</span></h1>
         <p>
           Ajaia Docs is a lightweight collaborative editor — rich formatting, role-based
@@ -52,15 +49,16 @@ export default async function Landing() {
         <div className="hero-mock" aria-hidden>
           <div className="hero-mock-bar">
             <i style={{ background: "#f87171" }} /><i style={{ background: "#fbbf24" }} /><i style={{ background: "#34d399" }} />
+            <span className="mock-url">ajaia-docs.vercel.app/app/doc/…</span>
           </div>
-          <div className="hero-mock-tools"><i /><i /><i /><i /><i /><i /><i /><i /></div>
+          <div className="hero-mock-tools"><i className="on" /><i /><i /><i /><i className="on" /><i /><i /><i /></div>
           <div className="hero-mock-body">
-            <i className="w40" /><i className="w90" /><i className="w75" /><i className="w85" /><i className="w60" /><i className="w50" />
+            <i className="w40" /><i className="w90" /><i className="accent" /><i className="w75" /><i className="w85" /><i className="w60" /><i className="w50" />
           </div>
         </div>
       </section>
 
-      <section className="features">
+      <section className="features" id="features">
         {FEATURES.map((f) => (
           <div className="card feature" key={f.title}>
             <div className="f-icon">
@@ -72,9 +70,7 @@ export default async function Landing() {
         ))}
       </section>
 
-      <footer className="landing-footer muted">
-        Demo accounts: alice@ajaia.dev · bob@ajaia.dev · carol@ajaia.dev — password <code>demo1234</code>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

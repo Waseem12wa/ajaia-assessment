@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "@/lib/toast";
+import Logo from "@/components/Logo";
 
 export default function Signup() {
   const router = useRouter();
@@ -30,7 +31,7 @@ export default function Signup() {
   return (
     <div className="auth-wrap">
       <div className="card auth-card">
-        <Link href="/" className="brand"><span className="brand-mark">A</span>Ajaia Docs</Link>
+        <Link href="/" className="brand"><Logo size={30} />Ajaia Docs</Link>
         <h1>Create your account</h1>
         <p className="muted sub">Start writing and sharing in seconds.</p>
         <form onSubmit={submit}>

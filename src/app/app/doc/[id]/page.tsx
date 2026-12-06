@@ -11,7 +11,8 @@ interface Share { userId: string; email: string; name: string; role: string }
 
 export default function DocPage({ params }: { params: { id: string } }) {
   const [me, setMe] = useState<{ name: string; email: string } | null>(null);
-  const [doc, setDoc] = useState<{ id: string; title: string; content: string } | null>(null);
+  const [doc, setDoc] = useState<{ id: string; title: string; content: string; updatedAt?: string } | null>(null);
+  const [stats, setStats] = useState({ words: 0, chars: 0 });
   const [access, setAccess] = useState("");
   const [shares, setShares] = useState<Share[]>([]);
   const [title, setTitle] = useState("");
@@ -31,6 +32,7 @@ export default function DocPage({ params }: { params: { id: string } }) {
     const d = await r.json();
     setDoc(d.doc); setAccess(d.access); setShares(d.shares); setTitle(d.doc.title);
     lastSaved.current = d.doc.content;
+    updateStats(d.doc.content);
   }, [params.id]);
 
   useEffect(() => { load(); }, [load]);
@@ -47,7 +49,14 @@ export default function DocPage({ params }: { params: { id: string } }) {
     else { setSaveState("unsaved"); toast("Save failed", "error"); }
   }, [params.id]);
 
+  const updateStats = (html: string) => {
+    const text = html.replace(/<[^>]+>/g, " ").replace(/&\w+;/g, " ").trim();
+    const words = text ? text.split(/\s+/).length : 0;
+    setStats({ words, chars: text.length });
+  };
+
   const onChange = useCallback((html: string) => {
+    updateStats(html);
     if (html === lastSaved.current) return;
     setSaveState("unsaved");
     pending.current = html;
@@ -134,8 +143,14 @@ export default function DocPage({ params }: { params: { id: string } }) {
       </header>
 
       <div className="editor-canvas">
-        <div className="sheet">
-          <Editor content={doc.content} editable={editable} onChange={onChange} />
+        <div className="sheet-wrap">
+          <div className="sheet">
+            <Editor content={doc.content} editable={editable} onChange={onChange} />
+            <div className="sheet-foot">
+              <span>{stats.words} words · {stats.chars} characters</span>
+              <span>{doc.updatedAt ? "Edited " + new Date(doc.updatedAt).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : ""}</span>
+            </div>
+          </div>
         </div>
       </div>
 
