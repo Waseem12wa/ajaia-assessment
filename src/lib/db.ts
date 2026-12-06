@@ -80,7 +80,10 @@ async function pg() {
     const { Pool } = await import("pg");
     pool = new Pool({ connectionString: pgUrl, ssl: { rejectUnauthorized: false } });
     const schema = await fs.readFile(path.join(process.cwd(), "schema.sql"), "utf8");
-    await pool.query(schema);
+    // Pooled connections use the prepared-statement protocol, which rejects
+    // multi-statement queries — run each statement on its own.
+    for (const stmt of schema.split(";").map((s) => s.trim()).filter(Boolean))
+      await pool.query(stmt);
     await seedPostgres(pool);
   }
   return pool;
