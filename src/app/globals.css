@@ -213,9 +213,11 @@ label.field .input { margin-top: 6px; }
 .landing-footer code { background: var(--surface-2); border: 1px solid var(--border); padding: 2px 7px; border-radius: 6px; }
 
 /* ---------- auth pages ---------- */
+.public-page { min-height: 100vh; display: flex; flex-direction: column; }
+.public-page .site-footer { margin-top: auto; }
 .auth-wrap {
-  min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  padding: 24px; position: relative;
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 40px 24px; position: relative;
 }
 .auth-wrap::before {
   content: ""; position: fixed; inset: 0; z-index: -1;

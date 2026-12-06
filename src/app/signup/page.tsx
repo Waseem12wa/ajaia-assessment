@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "@/lib/toast";
 import Logo from "@/components/Logo";
+import SiteHeader from "@/components/SiteHeader";
+import SiteFooter from "@/components/SiteFooter";
 
 export default function Signup() {
   const router = useRouter();
@@ -29,8 +31,10 @@ export default function Signup() {
   };
 
   return (
-    <div className="auth-wrap">
-      <div className="card auth-card">
+    <div className="public-page">
+      <SiteHeader />
+      <div className="auth-wrap">
+        <div className="card auth-card">
         <Link href="/" className="brand"><Logo size={30} />Ajaia Docs</Link>
         <h1>Create your account</h1>
         <p className="muted sub">Start writing and sharing in seconds.</p>
@@ -54,7 +58,9 @@ export default function Signup() {
           <button className="btn primary" type="submit" disabled={busy}>{busy ? "Creating…" : "Create account"}</button>
         </form>
         <p className="auth-alt">Already have an account? <Link href="/login">Sign in</Link></p>
+        </div>
       </div>
+      <SiteFooter />
     </div>
   );
 }
