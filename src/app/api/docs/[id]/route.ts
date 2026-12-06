@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { currentUser } from "@/lib/auth";
 import { canEdit, resolveAccess } from "@/lib/access";
-import { docShares, getDoc, shareDoc, updateDoc } from "@/lib/db";
+import { deleteDoc, docShares, getDoc, updateDoc } from "@/lib/db";
 
 type Params = { params: { id: string } };
 
@@ -28,5 +28,13 @@ export async function PATCH(req: NextRequest, { params }: Params) {
     ...(title !== undefined ? { title: String(title).slice(0, 200) || "Untitled document" } : {}),
     ...(content !== undefined ? { content: String(content).slice(0, 500_000) } : {}),
   });
+  return NextResponse.json({ ok: true });
+}
+
+export async function DELETE(_req: NextRequest, { params }: Params) {
+  const user = await currentUser();
+  if (!user) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
+  if (!(await deleteDoc(params.id, user.id)))
+    return NextResponse.json({ error: "Only the owner can delete" }, { status: 403 });
   return NextResponse.json({ ok: true });
 }

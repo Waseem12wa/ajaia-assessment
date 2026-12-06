@@ -1,101 +1,80 @@
-"use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { currentUser } from "@/lib/auth";
 
-interface User { id: string; email: string; name: string }
-interface DocItem { id: string; title: string; updatedAt: string; shareRole?: string }
+const FEATURES = [
+  {
+    title: "Rich-text editing",
+    body: "Headings, lists, quotes and code blocks with a clean, focused toolbar — powered by Tiptap.",
+    icon: <path d="M4 7V5h16v2h-6v10h-3V7H4Zm-1 12h18v2H3v-2Z" />,
+  },
+  {
+    title: "Real sharing",
+    body: "Share by email with edit or view roles. Permissions are enforced server-side on every request.",
+    icon: <path d="M12 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8Zm-7 16a7 7 0 0 1 14 0v2H5v-2Zm14-8 4 3-4 3v-2h-4v-2h4v-2Z" />,
+  },
+  {
+    title: "File import",
+    body: "Drop in a .txt or .md file and it becomes an editable document — markdown structure preserved.",
+    icon: <path d="M12 3v10m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" />,
+  },
+  {
+    title: "Persistent by default",
+    body: "Postgres in production, durable JSON locally. Documents, shares and sessions survive restarts.",
+    icon: <path d="M12 3c4.4 0 8 1.3 8 3s-3.6 3-8 3-8-1.3-8-3 3.6-3 8-3Zm8 6v6c0 1.7-3.6 3-8 3s-8-1.3-8-3V9m16 3c0 1.7-3.6 3-8 3s-8-1.3-8-3" fill="none" strokeWidth="2" strokeLinecap="round" stroke="currentColor" />,
+  },
+];
 
-export default function Home() {
-  const [me, setMe] = useState<User | null>(null);
-  const [users, setUsers] = useState<User[]>([]);
-  const [owned, setOwned] = useState<DocItem[]>([]);
-  const [shared, setShared] = useState<DocItem[]>([]);
-  const [err, setErr] = useState("");
-  const fileRef = useRef<HTMLInputElement>(null);
-
-  const load = useCallback(async () => {
-    const [meR, usR, dR] = await Promise.all([
-      fetch("/api/me"), fetch("/api/users"), fetch("/api/docs"),
-    ]);
-    setMe((await meR.json()).user);
-    setUsers((await usR.json()).users);
-    if (dR.ok) {
-      const d = await dR.json();
-      setOwned(d.owned); setShared(d.shared);
-    } else { setOwned([]); setShared([]); }
-  }, []);
-
-  useEffect(() => { load(); }, [load]);
-
-  const login = async (email: string) => {
-    await fetch("/api/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) });
-    setErr(""); load();
-  };
-  const logout = async () => { await fetch("/api/login", { method: "DELETE" }); load(); };
-
-  const create = async () => {
-    const r = await fetch("/api/docs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: "Untitled document" }) });
-    if (r.ok) location.href = "/doc/" + (await r.json()).doc.id;
-  };
-
-  const upload = async (f: File) => {
-    const fd = new FormData(); fd.append("file", f);
-    const r = await fetch("/api/upload", { method: "POST", body: fd });
-    const d = await r.json();
-    if (!r.ok) setErr(d.error || "Upload failed"); else location.href = "/doc/" + d.doc.id;
-  };
-
-  const rename = async (id: string) => {
-    const t = prompt("New name:");
-    if (!t) return;
-    const r = await fetch("/api/docs/" + id, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: t }) });
-    if (!r.ok) setErr((await r.json()).error); else load();
-  };
-
-  const Row = ({ d, mine }: { d: DocItem; mine: boolean }) => (
-    <div className="doc-item">
-      <div>
-        <a className="doc-title" href={"/doc/" + d.id}>{d.title}</a>
-        {d.shareRole && <span className="badge">{d.shareRole}</span>}
-        <div className="muted">Updated {new Date(d.updatedAt).toLocaleString()}</div>
-      </div>
-      {mine && <button onClick={() => rename(d.id)}>Rename</button>}
-    </div>
-  );
+export default async function Landing() {
+  if (await currentUser()) redirect("/app");
 
   return (
-    <div className="container">
-      <div className="topbar"><h1>Ajaia Docs</h1>
-        {me && <div className="row"><span className="muted">{me.name} ({me.email})</span><button onClick={logout}>Sign out</button></div>}
-      </div>
-
-      <div className="card">
-        <div className="muted" style={{ marginBottom: 8 }}>Demo accounts — sign in as:</div>
-        <div className="row">
-          {users.map(u => (
-            <button key={u.id} className={"user-pill" + (me?.id === u.id ? " active" : "")} onClick={() => login(u.email)}>
-              {u.name}
-            </button>
-          ))}
+    <div>
+      <nav className="landing-nav">
+        <span className="brand"><span className="brand-mark">A</span>Ajaia Docs</span>
+        <div className="row" style={{ display: "flex", gap: 8 }}>
+          <Link className="btn ghost" href="/login">Sign in</Link>
+          <Link className="btn primary" href="/signup">Get started</Link>
         </div>
-      </div>
+      </nav>
 
-      {err && <p className="error">{err}</p>}
-
-      {me && <>
-        <div className="row" style={{ margin: "18px 0" }}>
-          <button className="primary" onClick={create}>+ New document</button>
-          <button onClick={() => fileRef.current?.click()}>Import .txt / .md</button>
-          <input ref={fileRef} type="file" accept=".txt,.md,.markdown" hidden
-            onChange={e => e.target.files?.[0] && upload(e.target.files[0])} />
+      <section className="hero">
+        <h1>Write, share, and ship<br /><span className="grad">documents together.</span></h1>
+        <p>
+          Ajaia Docs is a lightweight collaborative editor — rich formatting, role-based
+          sharing, file import, and durable storage. Focused on the workflows that matter.
+        </p>
+        <div className="hero-cta">
+          <Link className="btn primary" href="/signup" style={{ padding: "11px 22px", fontSize: 15 }}>Create free account</Link>
+          <Link className="btn" href="/login" style={{ padding: "11px 22px", fontSize: 15 }}>Try the demo accounts</Link>
         </div>
 
-        <div className="section-title">Your documents</div>
-        <div className="card">{owned.length ? owned.map(d => <Row key={d.id} d={d} mine />) : <p className="muted">No documents yet.</p>}</div>
+        <div className="hero-mock" aria-hidden>
+          <div className="hero-mock-bar">
+            <i style={{ background: "#f87171" }} /><i style={{ background: "#fbbf24" }} /><i style={{ background: "#34d399" }} />
+          </div>
+          <div className="hero-mock-tools"><i /><i /><i /><i /><i /><i /><i /><i /></div>
+          <div className="hero-mock-body">
+            <i className="w40" /><i className="w90" /><i className="w75" /><i className="w85" /><i className="w60" /><i className="w50" />
+          </div>
+        </div>
+      </section>
 
-        <div className="section-title">Shared with you</div>
-        <div className="card">{shared.length ? shared.map(d => <Row key={d.id} d={d} mine={false} />) : <p className="muted">Nothing shared yet.</p>}</div>
-      </>}
-      {!me && <p className="muted" style={{ marginTop: 16 }}>Pick a demo account above to see documents and sharing.</p>}
+      <section className="features">
+        {FEATURES.map((f) => (
+          <div className="card feature" key={f.title}>
+            <div className="f-icon">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor">{f.icon}</svg>
+            </div>
+            <h3>{f.title}</h3>
+            <p>{f.body}</p>
+          </div>
+        ))}
+      </section>
+
+      <footer className="landing-footer muted">
+        Demo accounts: alice@ajaia.dev · bob@ajaia.dev · carol@ajaia.dev — password <code>demo1234</code>
+      </footer>
     </div>
   );
 }

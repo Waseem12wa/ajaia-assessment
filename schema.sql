@@ -1,8 +1,18 @@
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
   email TEXT UNIQUE NOT NULL,
-  name TEXT NOT NULL
+  name TEXT NOT NULL,
+  password_hash TEXT NOT NULL DEFAULT '',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash TEXT NOT NULL DEFAULT '';
+CREATE TABLE IF NOT EXISTS sessions (
+  token TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  expires_at TIMESTAMPTZ NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
 CREATE TABLE IF NOT EXISTS docs (
   id TEXT PRIMARY KEY,
   owner_id TEXT NOT NULL REFERENCES users(id),
@@ -11,14 +21,10 @@ CREATE TABLE IF NOT EXISTS docs (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+CREATE INDEX IF NOT EXISTS idx_docs_owner ON docs(owner_id);
 CREATE TABLE IF NOT EXISTS shares (
   doc_id TEXT NOT NULL REFERENCES docs(id) ON DELETE CASCADE,
-  user_id TEXT NOT NULL REFERENCES users(id),
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   role TEXT NOT NULL CHECK (role IN ('editor','viewer')),
   PRIMARY KEY (doc_id, user_id)
 );
-INSERT INTO users (id, email, name) VALUES
-  ('u1','alice@ajaia.dev','Alice'),
-  ('u2','bob@ajaia.dev','Bob'),
-  ('u3','carol@ajaia.dev','Carol')
-ON CONFLICT DO NOTHING;
