@@ -440,11 +440,12 @@ label.field .input { margin-top: 6px; }
 .action-tile .a-sub { font-size: 12px; }
 
 /* doc card */
-.doc-card { display: flex; flex-direction: column; padding: 0; overflow: hidden; text-decoration: none; color: inherit; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+.doc-card { display: flex; flex-direction: column; padding: 0; overflow: visible; text-decoration: none; color: inherit; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
 .doc-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--border-strong); }
 .doc-preview {
   height: 118px; padding: 13px; position: relative; overflow: hidden;
   background: linear-gradient(180deg, #f8f8fa, #f2f2f6); border-bottom: 1px solid var(--border);
+  border-radius: 13px 13px 0 0;
 }
 .doc-page-thumb {
   background: #fff; border: 1px solid var(--border); border-radius: 9px;
