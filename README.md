@@ -5,11 +5,12 @@ A collaborative rich-text document workspace — a deliberately scoped "Google D
 ## What it does
 
 - **Accounts & auth** — real signup/sign-in with scrypt-hashed passwords and server-side sessions (7-day httpOnly cookie). All accounts are stored in and managed through the database.
-- **Documents** — create, rename inline, edit, delete, autosave (~1s debounce), reopen. Documents persist across refresh.
-- **Rich text** — bold, italic, underline, H1–H3, bulleted/numbered lists, blockquotes, code blocks, dividers, undo/redo (Tiptap).
-- **File import** — upload a `.txt` or `.md` file to create a new editable document. Markdown `#`/`##` headings and `-`/`*` bullets map to real markup. Max 512 KB; other types are rejected with a clear message.
+- **Documents** — create, rename inline, edit, autosave (~1s debounce), reopen. Documents persist across refresh.
+- **Rich text** — bold, italic, underline, strikethrough, H1–H3, bulleted/numbered lists, blockquotes, code blocks, links, alignment, dividers, undo/redo (Tiptap).
+- **File import** — drag-and-drop or picker: `.txt`, `.md`, and `.docx` become new editable documents, with real upload progress. Max 2 MB.
 - **Sharing** — an owner shares by email with **Can edit** or **Can view**, and can change roles or revoke access any time. Shared documents appear in the recipient's "Shared with me" section with a role badge. Only the owner can rename, delete, or manage shares — enforced server-side on every request.
-- **Search & dashboard** — filter documents by title, relative timestamps, owner avatars, empty states, fully responsive layout.
+- **Organize** — star documents, a Recent list (per-user open history), Trash with restore / delete-forever, duplicate, and Markdown export.
+- **Workspace** — Home dashboard with stats and "jump back in" strip, search, sort, grid/list views, collapsible dark sidebar, settings page, fully responsive layout.
 - **Persistence** — JSON file store (`data/db.json`) locally; Postgres when `DATABASE_URL`/`POSTGRES_URL` is set (e.g. Vercel Postgres — `schema.sql` auto-applies and demo data seeds on first request).
 
 ## Demo accounts
@@ -49,5 +50,5 @@ Requires Node 18.18+ or 20+. No paid services needed.
 
 ## Intentional limits
 
-- No real-time presence/cursors, comments, version history, or PDF export (see ARCHITECTURE.md for what I'd build next).
-- Only `.txt`/`.md` upload supported.
+- No real-time presence/cursors, comments, or version history (see ARCHITECTURE.md for what I'd build next).
+- Import supports `.txt`, `.md`, `.docx` only (2 MB).

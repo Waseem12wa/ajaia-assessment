@@ -18,13 +18,29 @@ CREATE TABLE IF NOT EXISTS docs (
   owner_id TEXT NOT NULL REFERENCES users(id),
   title TEXT NOT NULL,
   content TEXT NOT NULL DEFAULT '',
+  source_name TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  deleted_at TIMESTAMPTZ
 );
+ALTER TABLE docs ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ;
+ALTER TABLE docs ADD COLUMN IF NOT EXISTS source_name TEXT;
 CREATE INDEX IF NOT EXISTS idx_docs_owner ON docs(owner_id);
 CREATE TABLE IF NOT EXISTS shares (
   doc_id TEXT NOT NULL REFERENCES docs(id) ON DELETE CASCADE,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   role TEXT NOT NULL CHECK (role IN ('editor','viewer')),
   PRIMARY KEY (doc_id, user_id)
+);
+CREATE TABLE IF NOT EXISTS stars (
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  doc_id TEXT NOT NULL REFERENCES docs(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, doc_id)
+);
+CREATE TABLE IF NOT EXISTS doc_views (
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  doc_id TEXT NOT NULL REFERENCES docs(id) ON DELETE CASCADE,
+  opened_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, doc_id)
 );

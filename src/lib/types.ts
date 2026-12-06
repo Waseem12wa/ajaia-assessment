@@ -9,6 +9,8 @@ export interface Doc {
   content: string;
   createdAt: string;
   updatedAt: string;
+  deletedAt?: string | null;
+  sourceName?: string | null;
 }
 
 export interface Share { docId: string; userId: string; role: Role }

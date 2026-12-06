@@ -3,7 +3,7 @@ import { useRouter } from "next/navigation";
 import { avatarColor, initials } from "@/lib/ui";
 import { toast } from "@/lib/toast";
 
-export default function UserMenu({ user }: { user: { name: string; email: string } }) {
+export default function UserMenu({ user, compact }: { user: { name: string; email: string }; compact?: boolean }) {
   const router = useRouter();
   const logout = async () => {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -11,6 +11,15 @@ export default function UserMenu({ user }: { user: { name: string; email: string
     router.push("/login");
     router.refresh();
   };
+  if (compact)
+    return (
+      <div className="side-user" style={{ justifyContent: "center", padding: 4 }}>
+        <button className="avatar lg" style={{ background: avatarColor(user.name), border: 0, cursor: "pointer" }}
+          title={`${user.name} — sign out`} onClick={logout}>
+          {initials(user.name)}
+        </button>
+      </div>
+    );
   return (
     <div className="side-user">
       <span className="avatar lg" style={{ background: avatarColor(user.name) }}>{initials(user.name)}</span>

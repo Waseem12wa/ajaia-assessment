@@ -9,10 +9,13 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@tiptap/extension-link": "^2.6.6",
+    "@tiptap/extension-text-align": "^2.6.6",
     "@tiptap/extension-underline": "^2.6.6",
     "@tiptap/pm": "^2.6.6",
     "@tiptap/react": "^2.6.6",
     "@tiptap/starter-kit": "^2.6.6",
+    "mammoth": "^1.8.0",
     "next": "^14.2.35",
     "pg": "^8.13.0",
     "react": "^18.3.1",

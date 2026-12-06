@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { currentUser } from "@/lib/auth";
 import { createDoc } from "@/lib/db";
+import { textToHtml } from "@/lib/markdown";
 
-const OK = new Set([".txt", ".md", ".markdown"]);
-const esc = (s: string) =>
-  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const OK = new Set([".txt", ".md", ".markdown", ".docx"]);
+const MAX = 2 * 1024 * 1024;
 
 export async function POST(req: NextRequest) {
   const user = await currentUser();
@@ -14,23 +14,25 @@ export async function POST(req: NextRequest) {
   if (!(file instanceof File)) return NextResponse.json({ error: "No file" }, { status: 400 });
   const ext = file.name.toLowerCase().match(/\.\w+$/)?.[0] ?? "";
   if (!OK.has(ext))
-    return NextResponse.json({ error: "Unsupported type — .txt and .md only" }, { status: 415 });
-  if (file.size > 512 * 1024)
-    return NextResponse.json({ error: "File too large (max 512 KB)" }, { status: 413 });
-  const text = await file.text();
-  // Markdown headings/lists map to simple HTML; everything else becomes paragraphs.
-  const html = text
-    .split(/\r?\n/)
-    .map((l) => l.trimEnd())
-    .map((l) => {
-      if (/^##\s/.test(l)) return `<h2>${esc(l.slice(3))}</h2>`;
-      if (/^#\s/.test(l)) return `<h1>${esc(l.slice(2))}</h1>`;
-      if (/^[-*]\s/.test(l)) return `<ul><li>${esc(l.slice(2))}</li></ul>`;
-      return l ? `<p>${esc(l)}</p>` : "";
-    })
-    .join("")
-    .replace(/<\/ul><ul>/g, "");
+    return NextResponse.json({ error: "Unsupported format — use .txt, .md or .docx" }, { status: 415 });
+  if (file.size > MAX)
+    return NextResponse.json({ error: "File too large (max 2 MB)" }, { status: 413 });
+
+  let html: string;
+  if (ext === ".docx") {
+    try {
+      const mammoth = await import("mammoth");
+      const buf = Buffer.from(await file.arrayBuffer());
+      const { value } = await mammoth.convertToHtml({ buffer: buf });
+      html = value;
+    } catch {
+      return NextResponse.json({ error: "Could not parse .docx file" }, { status: 422 });
+    }
+  } else {
+    html = textToHtml(await file.text());
+  }
+
   const title = file.name.replace(/\.\w+$/, "");
-  const doc = await createDoc(user.id, title, html || "<p></p>");
+  const doc = await createDoc(user.id, title.slice(0, 200), html || "<p></p>", file.name);
   return NextResponse.json({ doc }, { status: 201 });
 }
