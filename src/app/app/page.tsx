@@ -387,6 +387,8 @@ export default function Dashboard() {
       </div>
 
       <main className="main" onDragEnter={onDragEnter} onDragLeave={onDragLeave} onDragOver={(e) => e.preventDefault()} onDrop={onDrop}>
+        <input ref={fileRef} type="file" accept=".txt,.md,.markdown,.docx" multiple hidden
+          onChange={(e) => { if (e.target.files?.length) uploadFiles(e.target.files); e.target.value = ""; }} />
         <div className="main-inner">
           {tab === "home" ? (
             <>
@@ -480,9 +482,6 @@ export default function Dashboard() {
                   </div>
                 )}
               </div>
-
-              <input ref={fileRef} type="file" accept=".txt,.md,.markdown,.docx" multiple hidden
-                onChange={(e) => { if (e.target.files?.length) uploadFiles(e.target.files); e.target.value = ""; }} />
 
               {tab === "trash" ? (
                 filtered.length === 0 ? (

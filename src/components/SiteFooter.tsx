@@ -16,13 +16,6 @@ export default function SiteFooter() {
           <a href="/#features">Features</a>
         </div>
         <div className="f-col">
-          <h4>Demo accounts</h4>
-          <span className="muted">alice@ajaia.dev</span>
-          <span className="muted">bob@ajaia.dev</span>
-          <span className="muted">carol@ajaia.dev</span>
-          <span className="muted">password: <code>demo1234</code></span>
-        </div>
-        <div className="f-col">
           <h4>Stack</h4>
           <span className="muted">Next.js 14 · TypeScript</span>
           <span className="muted">Tiptap editor</span>
